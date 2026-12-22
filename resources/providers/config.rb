@@ -25,7 +25,6 @@ action :add do
     snmp_pass = new_resource.snmp_pass
     config_dir = new_resource.config_dir
     sensor_uuid = new_resource.sensor_uuid
-    cloud = new_resource.cloud
     trap_sink = new_resource.trap_sink
 
     v3_level_keyword = { 'noAuthNoPriv' => 'noauth', 'authNoPriv' => 'auth', 'authPriv' => 'priv' }
@@ -103,7 +102,6 @@ action :add do
       variables(hostname: hostname,
                 community: community,
                 sensors: trap_sensors,
-                cloud: cloud,
                 cdomain: cdomain,
                 sensor_uuid: sensor_uuid,
                 trap_sink: trap_sink)
