@@ -1,6 +1,13 @@
 cookbook-snmp CHANGELOG
 ===============
 
+## 1.0.4
+
+  - Miguel Negrón
+    - [5969920] Merge pull request #19 from redBorder/bugfix/stale_metadata_json
+  - manegron
+    - [6cb6aae] Remove the stale metadata.json so knife uploads the version of metadata.rb
+
 ## 1.0.3
 
   - Miguel Negrón
