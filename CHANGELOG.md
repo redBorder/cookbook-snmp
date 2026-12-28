@@ -1,6 +1,13 @@
 cookbook-snmp CHANGELOG
 ===============
 
+## 1.0.3
+
+  - Miguel Negrón
+    - [55a329b] Merge pull request #18 from redBorder/feature/sbom
+  - manegron
+    - [55a329b] Generate the SBOM and the vulnerability report of each release
+
 ## 1.0.2
 
   - José Jiménez
