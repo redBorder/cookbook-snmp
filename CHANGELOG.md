@@ -1,6 +1,13 @@
 cookbook-snmp CHANGELOG
 ===============
 
+## 1.0.6
+
+  - Miguel Negrón
+    - [f3802f5] Merge pull request #25 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [87ec0c6] Update the pinned actions to their Node 24 versions
+
 ## 1.0.5
 
   - Miguel Negrón
