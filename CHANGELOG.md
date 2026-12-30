@@ -1,6 +1,13 @@
 cookbook-snmp CHANGELOG
 ===============
 
+## 1.0.5
+
+  - Miguel Negrón
+    - [b43bde1] Merge pull request #20 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [34a57b8] Pin the CI tools and restrict the workflow token
+
 ## 1.0.4
 
   - Miguel Negrón
