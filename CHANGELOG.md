@@ -1,6 +1,13 @@
 cookbook-snmp CHANGELOG
 ===============
 
+## 1.0.7
+
+  - Miguel Negrón
+    - [c5d337a] Merge pull request #26 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [6fc8152] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 1.0.6
 
   - Miguel Negrón
