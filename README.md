@@ -46,12 +46,12 @@ CREDENTIALS
 ===========
 
 There are no default credentials. They are generated per installation by
-redborder-manager in the data bag item rBglobal/snmp, and snmpd is stopped if the
-item cannot be read. An NMS has to use SNMPv3 authPriv (SHA-256, AES) with its
-username, auth_password and priv_password:
+redborder-manager in the encrypted data bag item passwords/snmp. Only the managers
+can read it, so snmpd is stopped on the other nodes. An NMS has to use SNMPv3
+authPriv (SHA-256, AES) with its username, auth_password and priv_password:
 
 ```
-  knife data bag show rBglobal snmp
+  knife data bag show passwords snmp --secret-file /etc/chef/encrypted_data_bag_secret
 ```
 
 USAGE
