@@ -76,7 +76,7 @@ action :add do
       retries 2
       cookbook 'snmp'
       variables(hostname: hostname)
-      notifies :restart, 'service[snmpd]', :delayed
+      notifies :restart, 'service[snmpd]', :delayed if secrets
     end
 
     # snmpd keeps the users in its persistent file and reads it after snmpd.conf, so an old
@@ -111,7 +111,13 @@ action :add do
         notifies :restart, 'service[snmpd]', :delayed
       end
     else
-      Chef::Log.error('snmpd is stopped until the SNMP credentials of rBglobal/snmp are available')
+      Chef::Log.warn('snmpd is stopped: this node does not have the SNMP credentials, only the managers do')
+
+      # It can have the old default credentials
+      file "#{config_dir}/snmpd.conf" do
+        action :delete
+        notifies :run, 'execute[purge_persisted_snmp_users]', :immediately
+      end
     end
 
     template "#{config_dir}/snmptrapd.conf" do
