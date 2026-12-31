@@ -16,17 +16,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+include Snmp::Helpers
+
 action :add do
   begin
-    community = new_resource.community
+    secrets = snmp_secrets
     cdomain = new_resource.cdomain
     hostname = new_resource.hostname
-    snmp_username = new_resource.snmp_username
-    snmp_pass = new_resource.snmp_pass
     config_dir = new_resource.config_dir
     sensor_uuid = new_resource.sensor_uuid
     cloud = new_resource.cloud
     trap_sink = new_resource.trap_sink
+    allowed_sources = new_resource.allowed_sources
+    v2c_enabled = new_resource.v2c_enabled
 
     v3_level_keyword = { 'noAuthNoPriv' => 'noauth', 'authNoPriv' => 'auth', 'authPriv' => 'priv' }
 
@@ -74,34 +76,60 @@ action :add do
       retries 2
       cookbook 'snmp'
       variables(hostname: hostname)
-      notifies :restart, 'service[snmpd]', :delayed
+      notifies :restart, 'service[snmpd]', :delayed if secrets
     end
 
-    template "#{config_dir}/snmpd.conf" do
-      mode '0644'
-      owner 'root'
-      group 'root'
-      source 'snmpd.conf.erb'
-      retries 2
-      cookbook 'snmp'
-      variables(community: community,
-                cdomain: cdomain,
-                hostname: hostname,
-                snmp_pass: snmp_pass,
-                snmp_username: snmp_username,
-                trap_sink: trap_sink)
-      notifies :restart, 'service[snmpd]', :delayed
+    # snmpd keeps the users in its persistent file and reads it after snmpd.conf, so an old
+    # password would win over the new one. snmpd writes the file on stop: stop it first.
+    execute 'purge_persisted_snmp_users' do
+      command <<-CMD
+        systemctl stop snmpd
+        for f in /var/snmp/snmpd*.conf /var/net-snmp/snmpd*.conf /var/lib/net-snmp/snmpd*.conf; do
+          [ -f $f ] && sed -i '/^usmUser /d' $f
+        done
+        true
+      CMD
+      action :nothing
+    end
+
+    if secrets
+      template "#{config_dir}/snmpd.conf" do
+        mode '0600'
+        owner 'root'
+        group 'root'
+        source 'snmpd.conf.erb'
+        retries 2
+        cookbook 'snmp'
+        sensitive true
+        variables(cdomain: cdomain,
+                  hostname: hostname,
+                  secrets: secrets,
+                  allowed_sources: allowed_sources,
+                  v2c_enabled: v2c_enabled,
+                  trap_sink: trap_sink)
+        notifies :run, 'execute[purge_persisted_snmp_users]', :immediately
+        notifies :restart, 'service[snmpd]', :delayed
+      end
+    else
+      Chef::Log.warn('snmpd is stopped: this node does not have the SNMP credentials, only the managers do')
+
+      # It can have the old default credentials
+      file "#{config_dir}/snmpd.conf" do
+        action :delete
+        notifies :run, 'execute[purge_persisted_snmp_users]', :immediately
+      end
     end
 
     template "#{config_dir}/snmptrapd.conf" do
-      mode '0644'
+      mode '0600'
       owner 'root'
       group 'root'
       source 'snmptrapd.conf.erb'
       retries 2
       cookbook 'snmp'
+      sensitive true
       variables(hostname: hostname,
-                community: community,
+                community: secrets && secrets['community'],
                 sensors: trap_sensors,
                 cloud: cloud,
                 cdomain: cdomain,
@@ -113,7 +141,7 @@ action :add do
     service 'snmpd' do
       ignore_failure true
       supports status: true, reload: true, restart: true
-      action([:start, :enable])
+      action(secrets ? [:start, :enable] : [:stop, :disable])
     end
 
     service 'snmptrapd' do
@@ -121,7 +149,7 @@ action :add do
       supports status: true, reload: true, restart: true
       action([:start, :enable])
     end
-  rescue
+  rescue => e
     Chef::Log.error(e.message)
   end
 end

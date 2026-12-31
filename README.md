@@ -35,55 +35,34 @@ before uploading to the Chef server.
 ATTRIBUTES
 ==========
 
-Notable overridable attributes are as follows.  It is recommended to override
-these following attributes to best suit your own environment.
+* node['redborder']['snmp']['allowed_sources']
+  - IPs or networks of the external NMSs, default is []. It limits SNMP v1/v2c.
+    SNMPv3 does not filter by source: that is done by the firewall.
 
-* snmp[:community]
-  - SNMP Community String, default is "public".
+* node['redborder']['snmp']['v2c_enabled']
+  - Enables SNMP v1/v2c for allowed_sources, default is false.
 
-* snmp[:trapcommunity]
-  - SNMP Community Trap String, default is "public".
+CREDENTIALS
+===========
 
-* snmp[:trapsinks]
-  - Array of trapsink hosts, and optionall Community Trap strings.
-    This is an empty array by default.
+There are no default credentials. They are generated per installation by
+redborder-manager in the encrypted data bag item passwords/snmp. Only the managers
+can read it, so snmpd is stopped on the other nodes. An NMS has to use SNMPv3
+authPriv (SHA-256, AES) with its username, auth_password and priv_password:
 
-* snmp[:install_optional]
-  - Boolean to install optional SNMP utilities, default is false.
-
-* snmp[:syscontact]
-  - String to set a name, and e-mail address for systems.
-    Default is "Root <root@localhost>"
-
-* snmp[:syslocationPhysical]
-  - String to set the location for physical systems.
-    Default is "Server Room".
-
-* snmp[:syslocationVirtual]
-  - String to set the location for Virtual Machines.
-    Default is "Virtual Server".
-
-* snmp[:full_systemview]
-  - Boolean to include the full systemview.
-    This defaults to "false" as many distributions ship this way to speed up
-     snmpwalk.  However, if you're running SNMP Network Management System,
-     you'll want to override this as "true" on your systems.
+```
+  knife data bag show passwords snmp --secret-file /etc/chef/encrypted_data_bag_secret
+```
 
 USAGE
 =====
 
-Here is a full example featuring all the overridable attributes.
-You can apply these override attributes in a role, or node context.
-
 ```
-  override_attributes "snmp" => {
-    "community" => "secret",
-    "full_systemview" => true,
-    "install_optional" => true,
-    "trapsinks" => [ "zenoss.example.com", "nagios.example.com" ],
-    "syslocationPhysical" => "Server Room",
-    "syslocationVirtual" => "Cloud - Virtual Pool",
-    "syscontact" => "sysadmin@example.com"
+  override_attributes "redborder" => {
+    "snmp" => {
+      "allowed_sources" => [ "192.0.2.10" ],
+      "v2c_enabled" => true
+    }
   }
 ```
 
